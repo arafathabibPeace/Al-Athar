@@ -1,0 +1,6 @@
+{
+  "name": "Athar",
+  "description": "Quranic study tracker with daily Tadabbur reflection journals and authentic Sahih Hadith reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "SurahProgress": {
+      "title": "SurahProgress",
+      "description": "Tracks a user's reading, memorization (Hifz), and Tafsir study progress for a specific Surah.",
+      "type": "object",
+      "properties": {
+        "surahNumber": {
+          "type": "integer",
+          "description": "Surah number from 1 to 114."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "READING", "MEMORIZING", "TAFSIR", "COMPLETED"],
+          "description": "Current study status for the Surah."
+        },
+        "lastAyahRead": {
+          "type": "integer",
+          "description": "Most recent ayah number read (0 to 286)."
+        },
+        "memorizedAyahs": {
+          "type": "integer",
+          "description": "Number of ayahs memorized (0 to 286)."
+        },
+        "tafsirSource": {
+          "type": "string",
+          "description": "Classical Tafsir reference currently used for this Surah."
+        },
+        "studyNote": {
+          "type": "string",
+          "description": "Optional brief scholarly note for the Surah."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "surahNumber",
+        "status",
+        "lastAyahRead",
+        "memorizedAyahs",
+        "tafsirSource",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TadabburReflection": {
+      "title": "TadabburReflection",
+      "description": "Structured daily Quranic reflection journal entry tied to a date and verse range.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "ISO local date key formatted as yyyy-MM-dd for calendar streak tracking."
+        },
+        "surahNumber": {
+          "type": "integer",
+          "description": "Surah number from 1 to 114."
+        },
+        "surahName": {
+          "type": "string",
+          "description": "Transliterated Surah name."
+        },
+        "ayahRange": {
+          "type": "string",
+          "description": "Verse or verse range reflected upon (e.g., 1-7)."
+        },
+        "tafsirReference": {
+          "type": "string",
+          "description": "Classical Tafsir consulted."
+        },
+        "promptMeaning": {
+          "type": "string",
+          "description": "Reflection on clear meaning and Tafsir of the verses."
+        },
+        "promptAqidah": {
+          "type": "string",
+          "description": "Reflection on Tawhid, Names and Attributes of Allah."
+        },
+        "promptGuidance": {
+          "type": "string",
+          "description": "Reflection on commands, prohibitions, or lessons."
+        },
+        "promptAction": {
+          "type": "string",
+          "description": "Concrete practical action or du'a to implement."
+        },
+        "personalNotes": {
+          "type": "string",
+          "description": "Optional freeform personal reflection notes and fawa'id."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "dateKey",
+        "surahNumber",
+        "surahName",
+        "ayahRange",
+        "tafsirReference",
+        "promptMeaning",
+        "promptAqidah",
+        "promptGuidance",
+        "promptAction",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "A logged Quran study session (Tilawah, Hifz, Muraja'ah, or Tafsir).",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "ISO local date key formatted as yyyy-MM-dd."
+        },
+        "sessionType": {
+          "type": "string",
+          "enum": ["TILAWAH", "HIFZ", "MURAJAAH", "TAFSIR"],
+          "description": "Type of Quranic study performed."
+        },
+        "surahName": {
+          "type": "string",
+          "description": "Primary Surah studied in this session."
+        },
+        "pagesRead": {
+          "type": "integer",
+          "description": "Number of Mushaf pages covered (0 to 604)."
+        },
+        "minutesSpent": {
+          "type": "integer",
+          "description": "Duration in minutes (1 to 600)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional brief session note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        }
+      },
+      "required": [
+        "dateKey",
+        "sessionType",
+        "surahName",
+        "pagesRead",
+        "minutesSpent",
+        "createdAt"
+      ]
+    },
+    "FavoriteHadith": {
+      "title": "FavoriteHadith",
+      "description": "Reference to an authentic Hadith bookmarked as favorite by the user.",
+      "type": "object",
+      "properties": {
+        "hadithKey": {
+          "type": "string",
+          "description": "Unique canonical key of the authentic Hadith (e.g., bukhari_1)."
+        },
+        "source": {
+          "type": "string",
+          "description": "Verified Hadith source citation (e.g., Sahih al-Bukhari 1)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        }
+      },
+      "required": ["hadithKey", "source", "createdAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User's study goals and daily authentic Hadith notification reminder schedule.",
+      "type": "object",
+      "properties": {
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether daily authentic Hadith notification reminders are enabled."
+        },
+        "reminderHour": {
+          "type": "integer",
+          "description": "Scheduled notification hour in 24-hour format (0 to 23)."
+        },
+        "reminderMinute": {
+          "type": "integer",
+          "description": "Scheduled notification minute (0 to 59)."
+        },
+        "dailyPageGoal": {
+          "type": "integer",
+          "description": "Daily Mushaf pages target (1 to 100)."
+        },
+        "preferredTafsir": {
+          "type": "string",
+          "description": "Default classical Tafsir source."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "dailyPageGoal",
+        "preferredTafsir",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/surahProgress/{surahId}": {
+      "schema": { "$ref": "#/entities/SurahProgress" },
+      "description": "Per-user Surah reading, memorization, and Tafsir progress documents."
+    },
+    "/users/{userId}/reflections/{reflectionId}": {
+      "schema": { "$ref": "#/entities/TadabburReflection" },
+      "description": "Per-user structured daily Tadabbur reflection journal entries."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Per-user logged Quran study sessions."
+    },
+    "/users/{userId}/favoriteHadiths/{hadithId}": {
+      "schema": { "$ref": "#/entities/FavoriteHadith" },
+      "description": "Per-user bookmarked favorite authentic Hadiths."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user study goal and scheduled Hadith reminder settings."
+    }
+  }
+}

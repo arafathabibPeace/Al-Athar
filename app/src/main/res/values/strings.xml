@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Athar</string>
+    <string name="app_tagline">Upon the Qur\'an &amp; Authentic Sunnah</string>
+    <string name="app_arabic_title">أَثَر</string>
+    <string name="bismillah_arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_quran">Qur\'an</string>
+    <string name="nav_journal">Tadabbur</string>
+    <string name="nav_hadith">Hadith</string>
+    <string name="notification_channel_name">Authentic Hadith Reminders</string>
+    <string name="notification_channel_desc">Daily scheduled reminders featuring verified narrations from Sahih al-Bukhari and Sahih Muslim.</string>
+    <string name="cd_hero_banner">Decorative Islamic geometric manuscript banner</string>
+    <string name="cd_empty_journal">Illustration of an open reflection journal on a wooden stand with a reed pen</string>
+    <string name="cd_account">Account and study settings</string>
+    <string name="cd_favorite_add">Save Hadith to favorites</string>
+    <string name="cd_favorite_remove">Remove Hadith from favorites</string>
+    <string name="cd_share_hadith">Share authentic Hadith</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_delete">Delete entry</string>
+    <string name="cd_edit">Edit entry</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+</resources>

@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidSurahProgress(data) {
+      return data.surahNumber is int && data.surahNumber >= 1 && data.surahNumber <= 114 &&
+             data.status is string && data.status.size() >= 4 && data.status.size() <= 20 &&
+             data.status in ['NOT_STARTED', 'READING', 'MEMORIZING', 'TAFSIR', 'COMPLETED'] &&
+             data.lastAyahRead is int && data.lastAyahRead >= 0 && data.lastAyahRead <= 286 &&
+             data.memorizedAyahs is int && data.memorizedAyahs >= 0 && data.memorizedAyahs <= 286 &&
+             data.tafsirSource is string && data.tafsirSource.size() >= 1 && data.tafsirSource.size() <= 60 &&
+             (!('studyNote' in data) || data.studyNote == null || (data.studyNote is string && data.studyNote.size() <= 1000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTadabburReflection(data) {
+      return isValidDateKey(data.dateKey) &&
+             data.surahNumber is int && data.surahNumber >= 1 && data.surahNumber <= 114 &&
+             data.surahName is string && data.surahName.size() >= 1 && data.surahName.size() <= 60 &&
+             data.ayahRange is string && data.ayahRange.size() >= 1 && data.ayahRange.size() <= 30 &&
+             data.tafsirReference is string && data.tafsirReference.size() >= 1 && data.tafsirReference.size() <= 60 &&
+             data.promptMeaning is string && data.promptMeaning.size() <= 2000 &&
+             data.promptAqidah is string && data.promptAqidah.size() <= 2000 &&
+             data.promptGuidance is string && data.promptGuidance.size() <= 2000 &&
+             data.promptAction is string && data.promptAction.size() <= 2000 &&
+             (!('personalNotes' in data) || data.personalNotes == null || (data.personalNotes is string && data.personalNotes.size() <= 4000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudySession(data) {
+      return isValidDateKey(data.dateKey) &&
+             data.sessionType is string && data.sessionType.size() >= 4 && data.sessionType.size() <= 16 &&
+             data.sessionType in ['TILAWAH', 'HIFZ', 'MURAJAAH', 'TAFSIR'] &&
+             data.surahName is string && data.surahName.size() >= 1 && data.surahName.size() <= 60 &&
+             data.pagesRead is int && data.pagesRead >= 0 && data.pagesRead <= 604 &&
+             data.minutesSpent is int && data.minutesSpent >= 1 && data.minutesSpent <= 600 &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 500)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidFavoriteHadith(data) {
+      return data.hadithKey is string && data.hadithKey.size() >= 1 && data.hadithKey.size() <= 64 &&
+             data.hadithKey.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 120 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserPreferences(data) {
+      return data.reminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.dailyPageGoal is int && data.dailyPageGoal >= 1 && data.dailyPageGoal <= 100 &&
+             data.preferredTafsir is string && data.preferredTafsir.size() >= 1 && data.preferredTafsir.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- User-Scoped Subcollections ---
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /surahProgress/{surahId} {
+        allow get: if isOwner(userId) && isValidId(surahId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(surahId) &&
+                         incoming().keys().hasAll(['surahNumber', 'status', 'lastAyahRead', 'memorizedAyahs', 'tafsirSource', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['surahNumber', 'status', 'lastAyahRead', 'memorizedAyahs', 'tafsirSource', 'studyNote', 'createdAt', 'updatedAt']) &&
+                         isValidSurahProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(surahId) &&
+                         isValidSurahProgress(incoming()) &&
+                         incoming().surahNumber == existing().surahNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastAyahRead', 'memorizedAyahs', 'tafsirSource', 'studyNote', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(surahId);
+      }
+
+      match /reflections/{reflectionId} {
+        allow get: if isOwner(userId) && isValidId(reflectionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reflectionId) &&
+                         incoming().keys().hasAll(['dateKey', 'surahNumber', 'surahName', 'ayahRange', 'tafsirReference', 'promptMeaning', 'promptAqidah', 'promptGuidance', 'promptAction', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['dateKey', 'surahNumber', 'surahName', 'ayahRange', 'tafsirReference', 'promptMeaning', 'promptAqidah', 'promptGuidance', 'promptAction', 'personalNotes', 'createdAt', 'updatedAt']) &&
+                         isValidTadabburReflection(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(reflectionId) &&
+                         isValidTadabburReflection(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dateKey', 'surahNumber', 'surahName', 'ayahRange', 'tafsirReference', 'promptMeaning', 'promptAqidah', 'promptGuidance', 'promptAction', 'personalNotes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(reflectionId);
+      }
+
+      match /studySessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll(['dateKey', 'sessionType', 'surahName', 'pagesRead', 'minutesSpent', 'createdAt']) &&
+                         incoming().keys().hasOnly(['dateKey', 'sessionType', 'surahName', 'pagesRead', 'minutesSpent', 'note', 'createdAt']) &&
+                         isValidStudySession(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /favoriteHadiths/{hadithId} {
+        allow get: if isOwner(userId) && isValidId(hadithId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(hadithId) &&
+                         incoming().keys().hasAll(['hadithKey', 'source', 'createdAt']) &&
+                         incoming().keys().hasOnly(['hadithKey', 'source', 'createdAt']) &&
+                         incoming().hadithKey == hadithId &&
+                         isValidFavoriteHadith(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(hadithId);
+      }
+
+      match /preferences/{prefId} {
+        allow get: if isOwner(userId) && prefId == 'main';
+        allow list: if false;
+
+        allow create: if isOwner(userId) &&
+                         prefId == 'main' &&
+                         incoming().keys().hasAll(['reminderEnabled', 'reminderHour', 'reminderMinute', 'dailyPageGoal', 'preferredTafsir', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['reminderEnabled', 'reminderHour', 'reminderMinute', 'dailyPageGoal', 'preferredTafsir', 'createdAt', 'updatedAt']) &&
+                         isValidUserPreferences(incoming());
+
+        allow update: if isOwner(userId) &&
+                         prefId == 'main' &&
+                         isValidUserPreferences(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['reminderEnabled', 'reminderHour', 'reminderMinute', 'dailyPageGoal', 'preferredTafsir', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && prefId == 'main';
+      }
+    }
+  }
+}
